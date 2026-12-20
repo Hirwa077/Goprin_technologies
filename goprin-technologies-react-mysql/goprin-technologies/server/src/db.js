@@ -3,11 +3,18 @@ import { env } from "./env.js";
 
 export const pool = mysql.createPool({
   ...env.db,
+
+  // Enable encrypted connection to TiDB Cloud
+  ssl: {
+    minVersion: "TLSv1.2",
+    rejectUnauthorized: true
+  },
+
   waitForConnections: true,
   connectionLimit: 10,
   charset: "utf8mb4",
-  // Store and read every DATETIME as UTC; return DATE columns as plain 'YYYY-MM-DD' strings
-  // so completion_date never shifts by a timezone.
+
+  // Keep date handling consistent
   timezone: "Z",
   dateStrings: ["DATE"],
 });
@@ -16,9 +23,9 @@ pool.pool.on("connection", (conn) => {
   conn.query("SET time_zone = '+00:00'");
 });
 
-// MySQL returns TINYINT(1) as 0/1 and (on MySQL 8) JSON columns already parsed. MariaDB returns
-// JSON as text. These mappers give the frontend the same shapes the Supabase client returned.
-const parseJson = (v) => (typeof v === "string" ? JSON.parse(v) : (v ?? []));
+// JSON mapper
+const parseJson = (v) =>
+  typeof v === "string" ? JSON.parse(v) : (v ?? []);
 
 export const toProject = (r) => ({
   ...r,
@@ -26,4 +33,8 @@ export const toProject = (r) => ({
   published: !!r.published,
   featured: !!r.featured,
 });
-export const toService = (r) => ({ ...r, visible: !!r.visible });
+
+export const toService = (r) => ({
+  ...r,
+  visible: !!r.visible,
+});
