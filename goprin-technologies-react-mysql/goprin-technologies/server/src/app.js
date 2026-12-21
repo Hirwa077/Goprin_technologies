@@ -12,6 +12,14 @@ import { errorHandler, requireCustomHeader } from "./http.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const clientDist = path.resolve(here, "../../client/dist");
+console.log("========== FRONTEND CHECK ==========");
+console.log("Frontend directory:", clientDist);
+console.log("Directory exists:", fs.existsSync(clientDist));
+console.log(
+  "index.html exists:",
+  fs.existsSync(path.join(clientDist, "index.html"))
+);
+console.log("====================================");
 
 export function createApp() {
   const app = express();
